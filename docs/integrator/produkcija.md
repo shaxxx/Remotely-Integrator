@@ -164,6 +164,12 @@ Do 14:03 na 0943 je prešlo 11 od 23. Ostali:
   rade) odgovara jednoj neispravnoj putanji u ECMP-u kod prijenosnika ili hostinga. Na CLOUD-u nema blokiranja (nema
   inbound block pravila ni servisa za zabranu IP-ova). Agent treba tri nova spajanja zaredom (HEAD, instaler, paket), pa
   ažuriranje na takvim mrežama pada otprilike svaki drugi put. Prijaviti hostingu s ovim brojkama.
+
+  Zaobilaženje, DIC u 15:15: paket i instaler poslani skillom (`posalji`, relay se sam nastavlja) u `C:\Windows\Temp`, pa
+  SYSTEM zadatak (`install-0943-local.ps1`) provjeri SHA i pokrene `Remotely_Installer.exe -install -quiet -path <zip>
+  -serverurl <Host> -organizationid <OrganizationID>` iz postojećeg `ConnectionInfo.json`, kao updater starog agenta.
+  Instaler je završio za 23 s s izlazom 0. Agent je od 15:16 na 0943 pod istim ID-om, s ispravnim `etag.txt`, a
+  poslane datoteke su obrisane. Instaler na mreži radi samo HEAD za ETag. Kad taj ne uspije, vraća backup.
 - Zadatak je prekinut prije prvog retka (0x41306) ili ga nema: SERVIS-PC, DESKTOP-BIAGJVC i PC (Avast), KASAZICARA.
   Vjerojatno antivirus zaustavlja `powershell -ExecutionPolicy Bypass` iz zadatka. U 14:17 je isti restart preko
   `cmd.exe` i `.cmd` datoteke (`agent-restart-cmd.ps1`: `net stop`, čekanje izlaska agenta, `net start`) prošao na
