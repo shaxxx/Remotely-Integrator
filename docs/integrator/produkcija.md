@@ -170,6 +170,8 @@ Do 14:03 na 0943 je prešlo 11 od 23. Ostali:
   -serverurl <Host> -organizationid <OrganizationID>` iz postojećeg `ConnectionInfo.json`, kao updater starog agenta.
   Instaler je završio za 23 s s izlazom 0. Agent je od 15:16 na 0943 pod istim ID-om, s ispravnim `etag.txt`, a
   poslane datoteke su obrisane. Instaler na mreži radi samo HEAD za ETag. Kad taj ne uspije, vraća backup.
+  SERVER-2025 je na isti način ažuriran u 15:19. Poziv `run` koji pokreće zadatak tamo je istekao jer agent nije
+  uspio vratiti rezultat. Zadatak je ipak radio, pa se stanje provjerava na serveru, a naredba se ne ponavlja.
 - Zadatak je prekinut prije prvog retka (0x41306) ili ga nema: SERVIS-PC, DESKTOP-BIAGJVC i PC (Avast), KASAZICARA.
   Vjerojatno antivirus zaustavlja `powershell -ExecutionPolicy Bypass` iz zadatka. U 14:17 je isti restart preko
   `cmd.exe` i `.cmd` datoteke (`agent-restart-cmd.ps1`: `net stop`, čekanje izlaska agenta, `net start`) prošao na
