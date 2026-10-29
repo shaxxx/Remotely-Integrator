@@ -157,6 +157,13 @@ Do 14:03 na 0943 je prešlo 11 od 23. Ostali:
   - SERVER-2025 (Dajana Krmek) i SERVER2023 (DIC): istek TCP spajanja (21 s) pri preuzimanju instalera, iako se agent
     normalno spaja; isto se dogodilo i u 10:10;
   - DESKTOP-3470QS1: "connection was aborted by the software in your host machine" na 106 od 139 MB, kao i u 10:45.
+
+  Test u 15:10 (20 TCP spajanja na 443): s DIC-a (31.45.225.10) 4 od 20 bez odgovora, sa SERVER-2025 (86.33.92.168)
+  3 od 20. Prema www.microsoft.com s oba stroja 20 od 20, a s našeg ureda prema nama 20 od 20. Dakle dio novih spajanja
+  s tih mreža prema 185.62.75.200 se gubi na putu, a ne na klijentu. Obrazac (svako peto-šesto spajanje, postojeće veze
+  rade) odgovara jednoj neispravnoj putanji u ECMP-u kod prijenosnika ili hostinga. Na CLOUD-u nema blokiranja (nema
+  inbound block pravila ni servisa za zabranu IP-ova). Agent treba tri nova spajanja zaredom (HEAD, instaler, paket), pa
+  ažuriranje na takvim mrežama pada otprilike svaki drugi put. Prijaviti hostingu s ovim brojkama.
 - Zadatak je prekinut prije prvog retka (0x41306) ili ga nema: SERVIS-PC, DESKTOP-BIAGJVC i PC (Avast), KASAZICARA.
   Vjerojatno antivirus zaustavlja `powershell -ExecutionPolicy Bypass` iz zadatka. U 14:17 je isti restart preko
   `cmd.exe` i `.cmd` datoteke (`agent-restart-cmd.ps1`: `net stop`, čekanje izlaska agenta, `net start`) prošao na
