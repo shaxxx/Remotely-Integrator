@@ -248,3 +248,34 @@ Check-in i objavu Tokmaka radi korisnik. Izmijenjene datoteke:
 - `Tokmak\Commands\RemotelyCommand.cs`.
 
 Povratak je prethodna inačica Tokmaka.
+
+## 10. Dohvat rezultata po stroju (2026-12-14)
+
+**Razlog:** u noćnoj kampanji ažuriranja (skill `remotely`, 13./14.12.) 54 stroja su završila kao „nije moguće
+potvrditi". Agenti su rezultate predali za nekoliko sekundi. Skill je svaki rezultat tražio u `GET api/ScriptResults`,
+cijeloj povijesti organizacije (56-96 MB). Deset istodobnih dohvata trajalo je 24-31 s i prelazilo je rok klijenta od 30 s.
+
+**Izmjena:** `00df2e24`, nova točka `GET api/ScriptResults/Device/{deviceId}?marker=`. Vraća samo redove tog stroja čiji
+`ScriptInput` sadrži marker, uz `ApiAuthorizationFilter`. Server bez nje odgovara Blazor stranicom (200, `text/html`), pa
+je skill tada dohvaća cijelu povijest kao prije. U odnosu na produkciju (`b129f994`) build nema drugih izmjena u `Server` i
+`Shared`.
+
+| Stavka | Vrijednost |
+|---|---|
+| Verzija | 2026.12.14.0949 |
+| Commit | `00df2e24647c7e285498ec532072710f8ab25214` |
+| Izlaz | `C:\build\remotely-net10-prod5` |
+| `server.zip` SHA-256 | `140a52b2f4d020efd211d12791561069fbcc1427266142f11ecd34ecadc95e8b` |
+
+**Koraci:**
+- Paket i skripte poslani skillom (`posalji`) u `C:\ProgramData\Integrator\Prijenos`.
+- `Deploy-RemotelyServer.ps1` u `C:\sites\remotely-20261214`: Content 252/252 bez razlike, baza `Remotely`.
+- `Switch-RemotelySite.ps1` pokrenut odvojeno (`Start-Process`, ispis u `switch-20261214.log`), jer gasi server preko kojeg
+  ide naredba. Oko 10:03 site je na novoj mapi i pool radi. `https://remote.integrator.hr/` je u 10:03:26 vratio 200.
+
+**Provjera:**
+- `hostname` na CLOUD traje 6,9 s (prije 43 s), a na BIO RAGUSA SERVER2026 1,7 s.
+- IIS log: nova točka vraća 238 B JSON-a, a cijela povijest se više ne dohvaća.
+- Od 10:01 u Application logu nema grešaka ni upozorenja. stdout novog procesa je prazan.
+
+**Povratak:** `Switch-RemotelySite.ps1 -SiteName Remotely -PhysicalPath C:\sites\remotely` (stara mapa ostaje).
