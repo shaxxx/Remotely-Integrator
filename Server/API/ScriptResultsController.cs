@@ -51,6 +51,24 @@ namespace Remotely.Server.API
         }
 
 
+        // GET: api/ScriptResults/Device/{deviceId}?marker=...
+        // Only the device's rows whose script contains the marker. API callers poll this for their own
+        // command instead of DownloadAll, whose answer grows with the whole organisation's history.
+        [HttpGet("Device/{deviceId}")]
+        [ServiceFilter(typeof(ApiAuthorizationFilter))]
+        public ActionResult<ScriptResult[]> GetForDevice(string deviceId, [FromQuery] string marker)
+        {
+            if (string.IsNullOrWhiteSpace(marker))
+            {
+                return BadRequest("The marker query parameter is required.");
+            }
+
+            Request.Headers.TryGetValue("OrganizationID", out var orgID);
+
+            return _dataService.GetScriptResultsForDevice(orgID, deviceId, marker);
+        }
+
+
         [HttpPost]
         [ServiceFilter(typeof(ExpiringTokenFilter))]
         public async Task<ScriptResult> Post([FromBody] ScriptResult result)

@@ -97,6 +97,8 @@ namespace Remotely.Server.Services
 
         ScriptResult[] GetAllCommandResultsForUser(string orgId, string userName, string deviceId);
 
+        ScriptResult[] GetScriptResultsForDevice(string orgID, string deviceId, string marker);
+
         Device[] GetAllDevices(string orgID);
 
         EventLog[] GetAllEventLogs(string orgID);
@@ -1062,6 +1064,30 @@ namespace Remotely.Server.Services
                 .Where(x => x.OrganizationID == orgId &&
                     x.SenderUserName == userName &&
                     x.DeviceID == deviceId)
+                .OrderByDescending(x => x.TimeStamp)
+                .ToArray();
+        }
+
+        /// <summary>
+        /// The device's results whose script contains <paramref name="marker"/>: what an API caller needs to find
+        /// its own command, without downloading the organisation's whole history (GetAllCommandResults).
+        /// An empty argument returns nothing, because Contains("") would match every row.
+        /// </summary>
+        public ScriptResult[] GetScriptResultsForDevice(string orgID, string deviceId, string marker)
+        {
+            if (string.IsNullOrWhiteSpace(orgID) ||
+                string.IsNullOrWhiteSpace(deviceId) ||
+                string.IsNullOrWhiteSpace(marker))
+            {
+                return Array.Empty<ScriptResult>();
+            }
+
+            using var dbContext = _appDbFactory.GetContext();
+
+            return dbContext.ScriptResults
+                .Where(x => x.OrganizationID == orgID &&
+                    x.DeviceID == deviceId &&
+                    x.ScriptInput.Contains(marker))
                 .OrderByDescending(x => x.TimeStamp)
                 .ToArray();
         }

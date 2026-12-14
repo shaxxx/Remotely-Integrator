@@ -174,6 +174,52 @@ namespace Remotely.Tests
         }
 
 
+        [TestMethod]
+        public void GetScriptResultsForDevice_ReturnsOnlyThatDeviceRowsContainingTheMarker()
+        {
+            const string marker = "B5f3c9a1e2d74b6c8a0e1f2d3c4b5a697";
+
+            ScriptResult Row(string deviceId, string orgId, string input) => new()
+            {
+                DeviceID = deviceId,
+                OrganizationID = orgId,
+                ScriptInput = input,
+                InputType = Shared.Enums.ScriptInputType.Api,
+                Shell = Shared.Enums.ScriptingShell.WinPS
+            };
+
+            var mine = Row(_testData.Device1.ID, _testData.OrganizationID, $"echo '<<<{marker}'; hostname");
+            _dataService.AddOrUpdateScriptResult(mine);
+            _dataService.AddOrUpdateScriptResult(Row(_testData.Device1.ID, _testData.OrganizationID, "echo other-call"));
+            _dataService.AddOrUpdateScriptResult(Row(_testData.Device2.ID, _testData.OrganizationID, $"echo '<<<{marker}'"));
+
+            var rows = _dataService.GetScriptResultsForDevice(_testData.OrganizationID, _testData.Device1.ID, marker);
+
+            Assert.AreEqual(1, rows.Length);
+            Assert.AreEqual(mine.ID, rows[0].ID);
+
+            // AddOrUpdateScriptResult stores the device's organisation, so another organisation is tested by asking with it.
+            Assert.AreEqual(0, _dataService.GetScriptResultsForDevice("other-org", _testData.Device1.ID, marker).Length);
+        }
+
+        [TestMethod]
+        public void GetScriptResultsForDevice_EmptyMarkerOrDevice_ReturnsNothing()
+        {
+            // Contains("") matches every row: an empty marker must not turn into "the device's whole history".
+            _dataService.AddOrUpdateScriptResult(new ScriptResult
+            {
+                DeviceID = _testData.Device1.ID,
+                OrganizationID = _testData.OrganizationID,
+                ScriptInput = "hostname",
+                Shell = Shared.Enums.ScriptingShell.WinPS
+            });
+
+            Assert.AreEqual(0, _dataService.GetScriptResultsForDevice(_testData.OrganizationID, _testData.Device1.ID, "").Length);
+            Assert.AreEqual(0, _dataService.GetScriptResultsForDevice(_testData.OrganizationID, _testData.Device1.ID, null).Length);
+            Assert.AreEqual(0, _dataService.GetScriptResultsForDevice(_testData.OrganizationID, "", "hostname").Length);
+            Assert.AreEqual(0, _dataService.GetScriptResultsForDevice(null, _testData.Device1.ID, "hostname").Length);
+        }
+
         [TestCleanup]
         public void TestCleanup()
         {
